@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rotunda West 2026 — Trip Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #f5efe6;
+    --sand-dark: #e8dfd2;
+    --ocean: #1a6b7a;
+    --ocean-light: #2d9aad;
+    --ocean-pale: #e0f4f7;
+    --sunset: #e8734a;
+    --sunset-glow: #f4a261;
+    --palm: #2d6a4f;
+    --palm-light: #52b788;
+    --coral: #e76f7a;
+    --night: #1a1a2e;
+    --night-soft: #2d2d4a;
+    --white: #ffffff;
+    --text: #2c2c2c;
+    --text-light: #6b6b6b;
+    --glass: rgba(255,255,255,0.85);
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --shadow-lg: 0 12px 48px rgba(0,0,0,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sand);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, var(--ocean) 0%, var(--ocean-light) 40%, var(--sunset-glow) 100%);
+    padding: 48px 24px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 70%, rgba(255,255,255,0.08) 0%, transparent 50%);
+    animation: shimmer 8s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(5%, -3%); }
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 2.2rem;
+    color: var(--white);
+    letter-spacing: -0.5px;
+    position: relative;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+
+  .hero .dates {
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.9);
+    margin-top: 8px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    position: relative;
+  }
+
+  .hero .emoji-row {
+    font-size: 1.6rem;
+    margin-top: 12px;
+    position: relative;
+    letter-spacing: 6px;
+  }
+
+  /* User selector */
+  .user-bar {
+    background: var(--white);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--sand-dark);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+
+  .user-bar label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--text-light);
+    white-space: nowrap;
+  }
+
+  .user-select {
+    flex: 1;
+    padding: 10px 14px;
+    border: 2px solid var(--sand-dark);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    background: var(--sand);
+    color: var(--text);
+    appearance: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .user-select:focus {
+    outline: none;
+    border-color: var(--ocean);
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    background: var(--white);
+    border-bottom: 1px solid var(--sand-dark);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab {
+    flex: 1;
+    min-width: max-content;
+    padding: 14px 16px;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-light);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .tab.active {
+    color: var(--ocean);
+    border-bottom-color: var(--ocean);
+  }
+
+  .tab:hover { color: var(--ocean-light); }
+
+  /* Content */
+  .content {
+    padding: 20px 16px 120px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .section-intro {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+  }
+
+  .card.cat-beach::before { background: var(--ocean-light); }
+  .card.cat-nature::before { background: var(--palm-light); }
+  .card.cat-boat::before { background: var(--sunset); }
+  .card.cat-bucket::before { background: var(--sunset-glow); }
+  .card.cat-july4::before { background: var(--coral); }
+  .card.cat-night::before { background: var(--night-soft); }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .card-cost {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .cost-free { background: #e8f5e9; color: #2e7d32; }
+  .cost-low { background: #fff3e0; color: #e65100; }
+  .cost-mid { background: #fce4ec; color: #c62828; }
+
+  .card-desc {
+    font-size: 0.88rem;
+    color: var(--text-light);
+    margin-top: 10px;
+    line-height: 1.55;
+  }
+
+  .card-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .detail-chip {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--sand);
+    color: var(--text-light);
+    font-weight: 500;
+  }
+
+  .card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 8px 14px;
+    background: var(--ocean-pale);
+    color: var(--ocean);
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .card-link:hover {
+    background: var(--ocean);
+    color: var(--white);
+  }
+
+  .card-link svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  /* Voting */
+  .vote-section {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--sand);
+  }
+
+  .vote-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .vote-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 12px;
+    border: 2px solid var(--sand-dark);
+    background: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text);
+  }
+
+  .vote-btn:hover {
+    border-color: var(--ocean-light);
+    background: var(--ocean-pale);
+  }
+
+  .vote-btn.voted {
+    background: var(--ocean);
+    color: var(--white);
+    border-color: var(--ocean);
+  }
+
+  .vote-btn.voted:hover {
+    background: var(--coral);
+    border-color: var(--coral);
+  }
+
+  .voter-avatars {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .voter-chip {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  .voter-Josh { background: var(--ocean); }
+  .voter-Shavon { background: var(--sunset); }
+  .voter-Toni { background: var(--palm); }
+  .voter-Tyson { background: var(--night-soft); }
+
+  /* Summary tab */
+  .summary-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .summary-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    color: var(--ocean);
+  }
+
+  .summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--sand);
+    font-size: 0.88rem;
+  }
+
+  .summary-item:last-child { border-bottom: none; }
+
+  .summary-votes {
+    display: flex;
+    gap: 3px;
+  }
+
+  .vote-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .unanimous {
+    background: linear-gradient(135deg, var(--palm-light), var(--ocean-light));
+    color: var(--white);
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  /* Cost tracker */
+  .cost-bar {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .cost-total {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--ocean);
+  }
+
+  .cost-label {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: var(--sand);
+    border-radius: 4px;
+    margin-top: 12px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--ocean), var(--ocean-light), var(--sunset-glow));
+    transition: width 0.6s ease;
+  }
+
+  /* No user selected */
+  .pick-user-msg {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-light);
+  }
+
+  .pick-user-msg .icon { font-size: 3rem; margin-bottom: 16px; }
+  .pick-user-msg p { font-size: 1rem; font-weight: 500; }
+
+  /* Notes section */
+  .notes-area {
+    width: 100%;
+    min-height: 100px;
+    border: 2px solid var(--sand-dark);
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    resize: vertical;
+    background: var(--sand);
+    color: var(--text);
+    transition: border-color 0.2s;
+  }
+
+  .notes-area:focus {
+    outline: none;
+    border-color: var(--ocean);
+  }
+
+  .save-btn {
+    margin-top: 10px;
+    padding: 12px 24px;
+    background: var(--ocean);
+    color: var(--white);
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .save-btn:hover { background: var(--ocean-light); }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--night);
+    color: var(--white);
+    padding: 14px 28px;
+    border-radius: 14px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    z-index: 999;
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (min-width: 640px) {
+    .hero h1 { font-size: 2.8rem; }
+    .content { padding: 28px 24px 120px; }
+    .card { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="emoji-row">🌴 🐬 🌊 🎆</div>
+  <h1>Rotunda West 2026</h1>
+  <div class="dates">Jun 26 — Jul 6</div>
+</div>
+
+<div class="user-bar">
+  <label>I'm:</label>
+  <select class="user-select" id="userSelect">
+    <option value="">Pick your name...</option>
+    <option value="Josh">Josh</option>
+    <option value="Shavon">Shavon</option>
+    <option value="Toni">Toni</option>
+    <option value="Tyson">Tyson</option>
+  </select>
+</div>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="beaches">Beaches</div>
+  <div class="tab" data-tab="nature">Nature</div>
+  <div class="tab" data-tab="boat">Boat Tours</div>
+  <div class="tab" data-tab="bucket">Bucket List</div>
+  <div class="tab" data-tab="july4">July 4th</div>
+  <div class="tab" data-tab="night">Nightlife</div>
+  <div class="tab" data-tab="summary">Summary</div>
+</div>
+
+<div class="content" id="content"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ACTIVITIES = [
+  // BEACHES
+  { id: 'englewood-beach', cat: 'beaches', title: 'Englewood Beach', cost: 'Free', costClass: 'cost-free', costVal: 0,
+    url: 'https://www.englewoodtouristinfo.com/englewood-beach',
+    desc: 'Your go-to family beach. Lifeguards, playground, parasailing, volleyball, beachside rentals, and restaurants within walking distance. ~10 min drive.',
+    details: ['👶 Kid-Friendly', '🅿️ Easy Parking', '🍔 Food Nearby', '~10 min'] },
+  { id: 'blind-pass', cat: 'beaches', title: 'Blind Pass Beach', cost: 'Free', costClass: 'cost-free', costVal: 0,
+    url: 'https://www.visitflorida.com/travel-ideas/articles/beach-guide-blind-pass-manasota-key/',
+    desc: 'The local\'s pick — aka Middle Beach. 3,000 ft of sand loaded with shark teeth & shells. Free parking, kayak launch on bay side, playground, picnic area. Gulf-to-bay access. ~15 min.',
+    details: ['🦈 Shark Teeth', '🛶 Kayak Launch', '👶 Playground', '~15 min'] },
+  { id: 'manasota', cat: 'beaches', title: 'Manasota Beach', cost: 'Free', costClass: 'cost-free', costVal: 0,
+    url: 'https://www.visitsarasota.com/article/get-secret-manasota-key',
+    desc: 'One of the least crowded beaches in the area. Feels like your own private stretch. Boat ramp, picnic shelters, paved trails. ~20 min drive.',
+    details: ['🏖️ Uncrowded', '🧺 Picnic Shelters', '~20 min'] },
+  { id: 'boca-grande', cat: 'beaches', title: 'Boca Grande / Gasparilla Island', cost: '$5-6 toll', costClass: 'cost-low', costVal: 6,
+    url: 'https://www.floridastateparks.org/parks-and-trails/gasparilla-island-state-park',
+    desc: 'Old-money Florida village vibes. Historic lighthouse, rent golf carts or bikes, great seafood restaurants, unique shops. Worth a half-day trip. ~25 min + toll.',
+    details: ['🚲 Bike Rentals', '🦞 Great Food', '⛯ Lighthouse', '~25 min'] },
+
+  // NATURE
+  { id: 'amberjack', cat: 'nature', title: 'Amberjack Environmental Park', cost: 'Free', costClass: 'cost-free', costVal: 0,
+    url: 'https://www.charlottecountyfl.gov/departments/community-services/natural-resources/environmental-parks-preserves.stml',
+    desc: 'Right in Rotunda! Birding trails through scrub habitat. Chance to spot endangered Florida scrub jays. Quick morning walk perfect for the girls.',
+    details: ['🐦 Scrub Jays', '🚶 Easy Trail', '📍 In Rotunda'] },
+  { id: 'lemon-bay', cat: 'nature', title: 'Lemon Bay Aquatic Preserve', cost: 'Free', costClass: 'cost-free', costVal: 0,
+    url: 'https://floridadep.gov/rcp/aquatic-preserve/locations/lemon-bay-aquatic-preserve',
+    desc: 'Seagrass beds, oyster reefs, mangrove forests. Best explored by kayak but shore access points too. Dolphins & manatees frequent.',
+    details: ['🌿 Mangroves', '🐬 Dolphins', '🛶 Kayak Access'] },
+  { id: 'cedar-point', cat: 'nature', title: 'Cedar Point Environmental Park', cost: 'Free', costClass: 'cost-free', costVal: 0,
+    url: 'https://www.charlottecountyfl.gov/departments/community-services/parks/all-parks/',
+    desc: 'Where Oyster Creek meets Lemon Bay. Coastal habitat trails through a wildlife-rich peninsula. Interpretive signs, easy walking.',
+    details: ['🦅 Wildlife', '🌊 Waterfront', '🚶 Easy Walk'] },
+  { id: 'oyster-creek', cat: 'nature', title: 'Oyster Creek Environmental Park', cost: 'Free', costClass: 'cost-free', costVal: 0,
+    url: 'https://www.charlottecountyfl.gov/departments/community-services/parks/all-parks/oyster-creek-environmental-park.stml',
+    desc: 'Gentle hiking trails with interpretive stops under old-growth slash pines. Mangrove-lined creek views.',
+    details: ['🌲 Old Growth', '📚 Interpretive', '🚶 Easy'] },
+  { id: 'rotonda-park', cat: 'nature', title: 'Rotonda Community Park', cost: 'Free', costClass: 'cost-free', costVal: 0,
+    url: 'https://www.charlottecountyfl.gov/departments/community-services/parks/all-parks/',
+    desc: 'Walking distance from the house. Playground and preserve area — perfect for mornings with Lyriq & Tempie before it gets too hot.',
+    details: ['👶 Playground', '📍 Walking Dist.', '🌅 Morning Spot'] },
+
+  // BOAT TOURS
+  { id: 'gasparilla-eco', cat: 'boat', title: 'Gasparilla Boat Tours — Eco Cruise', cost: '~$150-200', costClass: 'cost-low', costVal: 175,
+    url: 'https://gasparillaboattours.com/',
+    desc: 'Covered 30\' pontoon with restroom. Dolphins, manatees, ospreys, bald eagles. Departs Cape Haze Marina (~10 min). Kid-friendly. Sunset cruise option (BYOB).',
+    details: ['🐬 Dolphins', '🦭 Manatees', '🚽 Restroom', '👶 Kid OK'] },
+  { id: 'blake-private', cat: 'boat', title: 'Blake Tours — Private Sunset Charter', cost: '$350 (6 ppl)', costClass: 'cost-mid', costVal: 350,
+    url: 'https://blaketours.com/',
+    desc: 'Private charter for up to 6. Sunset cruise through Gasparilla Sound with dolphin/manatee viewing. BYOB. Add sandbar/shelling stops at $100/hr. All of us fit on one boat.',
+    details: ['🌅 Sunset', '🍹 BYOB', '🏝️ Sandbar Add-on', '6 ppl max'] },
+  { id: 'sup-kayak', cat: 'boat', title: 'SUP Englewood — Kayak Eco Tour', cost: '$55-75/person', costClass: 'cost-low', costVal: 65,
+    url: 'https://supenglewood.com/kayak/kayak-tours/',
+    desc: 'Guided kayak tour through mangrove tunnels at Don Pedro Island State Park. Master Naturalist guides. Dolphins, manatees, sea stars. Daily 9:30am & 12:30pm. Adults recommended — too much for 5-year-olds.',
+    details: ['🌿 Mangrove Tunnels', '🎓 Expert Guides', '⚠️ Adults Only'] },
+  { id: 'phoenix-kayak', cat: 'boat', title: 'Phoenix Rising — Woolverton Trail Kayak', cost: '~$55-75/person', costClass: 'cost-low', costVal: 65,
+    url: 'https://trip101.com/article/best-things-to-do-rotonda-west-fl',
+    desc: 'Kayak through a maze of mangrove tunnels. Pelican rookery, dolphin hunting grounds. Late June = warm water = great manatee odds. Adults recommended.',
+    details: ['🌀 Tunnel Maze', '🐬 Dolphin Grounds', '⚠️ Adults Only'] },
+
+  // BUCKET LIST
+  { id: 'cabbage-key', cat: 'bucket', title: 'Cabbage Key Island — Dollar Bill Bar', cost: '~$350-400 group', costClass: 'cost-mid', costVal: 375,
+    url: 'https://cabbagekey.com/',
+    desc: 'Boat-access-only island. Famous restaurant with ~70,000 dollar bills on the walls. Sign one & tape it up. Rumored inspiration for Jimmy Buffett\'s "Cheeseburger in Paradise." Reachable via Tropic Star from Pine Island (~$45/adult, $25/kid). The girls will never forget this.',
+    details: ['💵 Dollar Bill Wall', '🍔 Famous Burgers', '⛵ Boat Only', '👶 Kid Friendly'] },
+  { id: 'cayo-costa', cat: 'bucket', title: 'Cayo Costa State Park', cost: '~$300 group', costClass: 'cost-mid', costVal: 300,
+    url: 'https://www.cayocostaferry.com/',
+    desc: '9 miles of pristine, undeveloped beach on a barrier island. Crystal clear water, incredible shelling, dolphins offshore. Ferry from Pine Island. You wade knee-deep to board — carry the girls. Check hurricane status before booking.',
+    details: ['🏝️ Untouched Island', '🐚 Best Shelling', '⚠️ Check Status'] },
+  { id: 'don-pedro', cat: 'bucket', title: 'Don Pedro Island State Park', cost: '$2/person', costClass: 'cost-free', costVal: 12,
+    url: 'https://www.floridastateparks.org/parks-and-trails/don-pedro-island-state-park',
+    desc: 'Boat/ferry access. 230 acres of mangrove forests, dunes, beaches. Manatees, tortoises, bald eagles, loggerhead turtles. Combine with kayak tour.',
+    details: ['🐢 Sea Turtles', '🦅 Bald Eagles', '⛵ Boat Access'] },
+  { id: 'shark-teeth', cat: 'bucket', title: 'Venice — Shark Tooth Capital of the World', cost: 'Free', costClass: 'cost-free', costVal: 0,
+    url: 'https://www.visitveniceflorida.com/',
+    desc: 'Caspersen Beach in Venice (~30 min north). Black fossilized shark teeth wash up constantly. Kids go absolutely wild for this. Free parking.',
+    details: ['🦈 Fossil Teeth', '👶 Kids Love It', '🅿️ Free', '~30 min'] },
+
+  // JULY 4TH
+  { id: 'laishley-4th', cat: 'july4', title: 'Fourth-Fest at Laishley Park, Punta Gorda', cost: 'Free + $10 slides', costClass: 'cost-free', costVal: 20,
+    url: 'https://puntagordafireworks.com/',
+    desc: 'THE big event. Free admission. Waterslides ($10 wristband), festival food, vendors, cold beer, live music, massive fireworks at 9pm. ~30 min drive. This is the move.',
+    details: ['🎆 Fireworks', '🎢 Waterslides', '🍺 Beer/Food', '🆓 Free Entry'] },
+  { id: 'fishermens-4th', cat: 'july4', title: 'Fishermen\'s Village, Punta Gorda', cost: 'Free', costClass: 'cost-free', costVal: 0,
+    url: 'https://www.pureflorida.com/event/fishermens-village-independence-weekend-celebration/1153/',
+    desc: 'Full weekend celebration. Live music, Freedom Swim, kids\' crafts & face painting, fireworks over the harbor. Free admission & parking. Can combine with Laishley.',
+    details: ['🎶 Live Music', '🎨 Kids Crafts', '🎆 Harbor Fireworks', '🆓 Free'] },
+  { id: 'englewood-4th', cat: 'july4', title: 'Englewood Firecracker Festival', cost: 'Free', costClass: 'cost-free', costVal: 0,
+    url: 'https://www.pureflorida.com/events/',
+    desc: 'Block party on Dearborn Street. 60+ craft vendors, muscle car show, food vendors, waterslides/bounce houses for kids, one of the largest fireworks shows in SWFL. ~10 min from house.',
+    details: ['🚗 Car Show', '🎪 Block Party', '🎆 Huge Fireworks', '~10 min'] },
+  { id: 'fireworks-cruise', cat: 'july4', title: '4th of July Fireworks Boat Cruise', cost: '~$50-80/person', costClass: 'cost-low', costVal: 65,
+    url: 'https://gasparillaboattours.com/',
+    desc: 'Watch fireworks from the water. Multiple operators (King Fisher Fleet, Gasparilla Boat Tours) run special July 4th sunset/fireworks cruises. BOOK EARLY — these sell out fast.',
+    details: ['⛵ On the Water', '🎆 Fireworks View', '⚠️ Book Early'] },
+
+  // NIGHTLIFE
+  { id: 'sandbar-tiki', cat: 'night', title: 'SandBar Tiki & Grille', cost: '$30-50/person', costClass: 'cost-low', costVal: 40,
+    url: 'https://www.sandbartikigrille.com/',
+    desc: 'Tiki bar right at Englewood Beach. Live music every single day. Chill island vibes, good drinks, great people-watching as the sun goes down.',
+    details: ['🎶 Daily Music', '🏖️ Beachfront', '🍹 Tiki Vibes'] },
+  { id: 'white-elephant', cat: 'night', title: 'White Elephant Pub', cost: '$30-50/person', costClass: 'cost-low', costVal: 40,
+    url: 'https://whiteelephantpub.com/',
+    desc: 'Legendary Manasota Key spot. Beachfront, daily live music, stunning sunsets. 15 boat slips if you roll up by water. A local institution.',
+    details: ['🎶 Live Music', '🌅 Sunset Views', '📍 Manasota Key'] },
+  { id: 'lock-n-key', cat: 'night', title: 'Lock \'N Key Restaurant', cost: '$30-60/person', costClass: 'cost-low', costVal: 45,
+    url: 'https://lockandkeyrestaurant.com/',
+    desc: 'The party spot. Live bands, energetic crowd, beach vibes. One of the most popular nightlife venues in Englewood. Reservations recommended.',
+    details: ['🎸 Live Bands', '🔥 Energetic', '📞 Reserve'] },
+  { id: 'pops-sunset', cat: 'night', title: 'Pop\'s Sunset Grill', cost: '$40-70/person', costClass: 'cost-low', costVal: 55,
+    url: 'https://www.popssunsetgrill.com/',
+    desc: 'Nokomis (~25 min north). 1,500+ reviews. Waterfront dining, live music, incredible sunset panoramas. Great cocktails. Worth the drive for a date-night vibe.',
+    details: ['🌅 Best Sunset', '⭐ Top Rated', '🍸 Great Cocktails', '~25 min'] },
+  { id: 'snooks', cat: 'night', title: 'Snook\'s Bayside & Grand Tiki', cost: '$30-50/person', costClass: 'cost-low', costVal: 40,
+    url: 'https://snooksbayside.com/',
+    desc: 'Iconic waterfront tiki bar. Huge space, frequent live music. Classic Florida vibes on the water.',
+    details: ['🏝️ Big Tiki Bar', '🎶 Live Music', '🌊 Waterfront'] },
+];
+
+const TABS = ['beaches','nature','boat','bucket','july4','night','summary'];
+const USERS = ['Josh','Shavon','Toni','Tyson'];
+const USER_COLORS = { Josh: '#1a6b7a', Shavon: '#e8734a', Toni: '#2d6a4f', Tyson: '#2d2d4a' };
+
+const INTROS = {
+  beaches: 'Your daily rotation — all within 10-25 min of the house. Vote on your favorites so we know where to spend the most time.',
+  nature: 'Free parks and preserves near Rotunda. Perfect morning activities before the beach heat kicks in.',
+  boat: 'Dolphin & manatee tours, kayak eco tours, sunset cruises. Late June water temps = great manatee odds.',
+  bucket: 'The unique, once-in-a-lifetime stuff. These are the "secret spots" and experiences you won\'t forget.',
+  july4: 'We\'ll be there for the 4th! Multiple options — vote on how you want to celebrate.',
+  night: 'For when a couple of adults want to sneak out after the girls are asleep. All within 30 min.',
+  summary: ''
+};
+
+// State
+let votes = {};
+let notes = {};
+let currentUser = '';
+let currentTab = 'beaches';
+
+// Load from storage
+function loadState() {
+  try {
+    const saved = localStorage.getItem('rotunda-trip-2026');
+    if (saved) {
+      const data = JSON.parse(saved);
+      votes = data.votes || {};
+      notes = data.notes || {};
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('rotunda-trip-2026', JSON.stringify({ votes, notes }));
+  } catch(e) {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function toggleVote(actId) {
+  if (!currentUser) { showToast('Pick your name first!'); return; }
+  if (!votes[actId]) votes[actId] = [];
+  const idx = votes[actId].indexOf(currentUser);
+  if (idx > -1) {
+    votes[actId].splice(idx, 1);
+  } else {
+    votes[actId].push(currentUser);
+  }
+  saveState();
+  render();
+  showToast(idx > -1 ? 'Vote removed' : '✓ Voted!');
+}
+
+function renderCard(act) {
+  const v = votes[act.id] || [];
+  const hasVoted = v.includes(currentUser);
+  const avatars = v.map(u => `<span class="voter-chip voter-${u}">${u}</span>`).join('');
+  const linkSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+  const linkHtml = act.url ? `<a class="card-link" href="${act.url}" target="_blank" rel="noopener">${linkSvg} View Website</a>` : '';
+
+  return `
+    <div class="card cat-${act.cat}">
+      <div class="card-header">
+        <div class="card-title">${act.title}</div>
+        <span class="card-cost ${act.costClass}">${act.cost}</span>
+      </div>
+      <div class="card-desc">${act.desc}</div>
+      <div class="card-details">
+        ${act.details.map(d => `<span class="detail-chip">${d}</span>`).join('')}
+      </div>
+      ${linkHtml}
+      <div class="vote-section">
+        <div class="vote-row">
+          <button class="vote-btn ${hasVoted ? 'voted' : ''}" onclick="toggleVote('${act.id}')">
+            ${hasVoted ? '✓ I\'m In' : '+ I\'m In'}
+          </button>
+          <div class="voter-avatars">${avatars}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSummary() {
+  const voted = ACTIVITIES.filter(a => (votes[a.id] || []).length > 0);
+  voted.sort((a, b) => (votes[b.id] || []).length - (votes[a.id] || []).length);
+
+  let totalCost = 0;
+  voted.forEach(a => {
+    if ((votes[a.id] || []).length >= 2) totalCost += a.costVal;
+  });
+
+  const popularHtml = voted.length === 0
+    ? '<p style="color:var(--text-light);padding:20px 0;">No votes yet! Pick your name and start voting.</p>'
+    : voted.map(a => {
+        const v = votes[a.id] || [];
+        const dots = v.map(u => `<span class="vote-dot" style="background:${USER_COLORS[u]}"></span>`).join('');
+        const unan = v.length === 4 ? '<span class="unanimous">Unanimous!</span>' : '';
+        return `<div class="summary-item">
+          <div>
+            <strong>${a.title}</strong>
+            <div style="font-size:0.75rem;color:var(--text-light);margin-top:2px">${v.join(', ')}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="summary-votes">${dots}</div>
+            ${unan}
+          </div>
+        </div>`;
+      }).join('');
+
+  // Per-user vote counts
+  const userCounts = USERS.map(u => {
+    const count = ACTIVITIES.filter(a => (votes[a.id] || []).includes(u)).length;
+    return `<span class="voter-chip voter-${u}">${u}: ${count}</span>`;
+  }).join(' ');
+
+  // Notes section
+  const noteKey = 'group-notes';
+  const currentNotes = notes[noteKey] || '';
+
+  return `
+    <div class="cost-bar">
+      <div class="cost-label">Est. Budget (2+ votes)</div>
+      <div class="cost-total">$${totalCost.toLocaleString()}</div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: ${Math.min(100, (totalCost / 2000) * 100)}%"></div>
+      </div>
+      <div style="font-size:0.75rem;color:var(--text-light);margin-top:8px">Activities with 2+ votes included. Gas & car rental separate (~$750-1,150).</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-title">Votes Cast</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${userCounts}</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-title">Activities Ranked by Interest</div>
+      ${popularHtml}
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-title">Group Notes & Requests</div>
+      <textarea class="notes-area" id="groupNotes" placeholder="Drop any notes, requests, food preferences, must-dos here...">${currentNotes}</textarea>
+      <button class="save-btn" onclick="saveNotes()">Save Notes</button>
+    </div>
+  `;
+}
+
+function saveNotes() {
+  const val = document.getElementById('groupNotes').value;
+  notes['group-notes'] = val;
+  saveState();
+  showToast('Notes saved!');
+}
+
+function render() {
+  const content = document.getElementById('content');
+
+  if (currentTab === 'summary') {
+    content.innerHTML = renderSummary();
+    return;
+  }
+
+  const items = ACTIVITIES.filter(a => a.cat === currentTab);
+  const intro = INTROS[currentTab] || '';
+
+  if (!currentUser) {
+    content.innerHTML = `
+      <div class="pick-user-msg">
+        <div class="icon">👆</div>
+        <p>Pick your name up top to start voting!</p>
+      </div>
+    `;
+    return;
+  }
+
+  content.innerHTML = `
+    ${intro ? `<div class="section-intro">${intro}</div>` : ''}
+    ${items.map(a => renderCard(a)).join('')}
+  `;
+}
+
+// Tab logic
+document.getElementById('tabs').addEventListener('click', e => {
+  if (!e.target.classList.contains('tab')) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  e.target.classList.add('active');
+  currentTab = e.target.dataset.tab;
+  render();
+});
+
+// User select
+document.getElementById('userSelect').addEventListener('change', e => {
+  currentUser = e.target.value;
+  render();
+  if (currentUser) showToast(`Hey ${currentUser}! 🌴`);
+});
+
+// Init
+loadState();
+render();
+</script>
+
+</body>
+</html>
